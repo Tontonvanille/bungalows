@@ -7,6 +7,7 @@ use Bungalows\Base;
 use Bungalows\Models\Bungalow;
 use Bungalows\Models\ControleNiveau1;
 use Bungalows\Models\Disponibilite;
+use Bungalows\Models\Tarification;
 
 final class AccueilController
 {
@@ -46,14 +47,59 @@ final class AccueilController
             }
         }
 
+        if (
+            $erreurs === []
+            || (\count($erreurs) === 1 && str_starts_with($erreurs[0], "Le bungalow n'est pas disponible"))
+        ) {
+            if (ControleNiveau1::datesValides($saisie, $jour)) {
+                $nbNuits = \Bungalows\Dates::ecartJours($saisie['arrivee'], $saisie['depart']);
+                $minimum = Tarification::dureeMinimale($saisie['arrivee'], $saisie['depart']);
+                if ($nbNuits < $minimum) {
+                    $erreurs[] = "Séjour minimal : {$minimum} nuits minimum.";
+                }
+            }
+        }
+
+        $lignes = [];
+        $detail = [];
+        $reservable = false;
+
+        if ($erreurs === [] && $db !== null) {
+            $prixBase = Bungalow::prixBase($db, $saisie['id_bungalow']);
+            if ($prixBase !== null) {
+                $devis = Tarification::devis($db, $saisie['id_bungalow'], $prixBase, $saisie, $jour);
+                $remise = $devis['remise'];
+                $libelleRemise = $remise['type'] === 'aucune'
+                    ? 'Aucune remise'
+                    : "{$remise['type']} {$remise['pourcentage']} %";
+
+                $lignes = [
+                    ['libelle' => 'Nombre de nuits', 'valeur' => $devis['nombre_nuits'], 'format' => 'nuits'],
+                    ['libelle' => 'Sous-total', 'valeur' => $devis['sous_total'], 'format' => 'prix'],
+                    [
+                        'libelle' => 'Remise',
+                        'valeur' => $libelleRemise,
+                        'format' => 'remise',
+                        'montant' => $remise['montant'],
+                    ],
+                    ['libelle' => 'Net', 'valeur' => $devis['net'], 'format' => 'prix'],
+                    ['libelle' => 'Taxe de séjour', 'valeur' => $devis['taxe'], 'format' => 'prix'],
+                    ['libelle' => 'Total', 'valeur' => $devis['total'], 'format' => 'prix'],
+                    ['libelle' => 'Acompte', 'valeur' => $devis['acompte'], 'format' => 'prix'],
+                ];
+                $detail = $devis['detail'];
+                $reservable = true;
+            }
+        }
+
         $this->page([
             'jour' => $jour,
             'saisie' => $saisie,
             'resultat' => [
                 'erreurs' => $erreurs,
-                'lignes' => $erreurs === [] ? [['Résultat', 'Demande acceptable']] : [],
-                'detail' => [],
-                'reservable' => false,
+                'lignes' => $lignes,
+                'detail' => $detail,
+                'reservable' => $reservable,
             ],
         ]);
     }
