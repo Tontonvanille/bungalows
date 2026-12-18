@@ -6,7 +6,7 @@ Projet de départ du TP Flight PHP. Les modifications à faire sont décrites da
 
 ```bash
 composer install
-php -S localhost:8000 -t public    # puis ouvrir http://localhost:8000
+php -S localhost:8000 -t public public/index.php    # puis ouvrir http://localhost:8000
 ```
 
 La base SQLite `data/bungalows.sqlite` est créée au premier appel, à partir de `schema.sql` et `seed.sql`.
@@ -16,8 +16,10 @@ Pour repartir de zéro : supprimer ce fichier.
 
 | Fichier | Rôle |
 |---|---|
-| `public/index.php` | Routes Flight : seule la page d'accueil existe |
-| `app/views/accueil.php` | Page unique |
+| `public/index.php` | Routeur du serveur PHP local et déclaration des routes Flight |
+| `src/Controllers/AccueilController.php` | Contrôleur : traite l'accueil et le formulaire de devis |
+| `src/Models/ControleNiveau1.php`, `src/Models/Disponibilite.php` | Modèles métier : validation et disponibilité |
+| `app/views/accueil.php` | Vue : formulaire, résultat et réservations |
 | `src/Base.php` | Connexion SQLite |
 | `src/Dates.php` | Petits outils de dates |
 | `schema.sql`, `seed.sql` | Tables et données de démonstration |
