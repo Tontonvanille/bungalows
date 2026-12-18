@@ -68,8 +68,19 @@ $s = $saisie;
   <?php endif; ?>
   <?php if (!empty($resultat['lignes'])): ?>
     <table>
-      <?php foreach ($resultat['lignes'] as [$libelle, $valeur]): ?>
-        <tr><td><?= $e($libelle) ?></td><td class="n"><?= is_int($valeur) ? $ar($valeur) : $e($valeur) ?></td></tr>
+      <?php foreach ($resultat['lignes'] as $ligne): ?>
+        <tr>
+          <td><?= $e($ligne['libelle']) ?></td>
+          <td class="n">
+            <?php if ($ligne['format'] === 'nuits'): ?>
+              <?= $e($ligne['valeur']) ?> <?= (int) $ligne['valeur'] === 1 ? 'nuit' : 'nuits' ?>
+            <?php elseif ($ligne['format'] === 'remise'): ?>
+              <?= $e($ligne['valeur']) ?> (<?= $ar($ligne['montant']) ?>)
+            <?php else: ?>
+              <?= $ar($ligne['valeur']) ?>
+            <?php endif; ?>
+          </td>
+        </tr>
       <?php endforeach; ?>
     </table>
   <?php endif; ?>

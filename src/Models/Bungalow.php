@@ -15,4 +15,13 @@ final class Bungalow
 
         return $capacite === false ? null : (int) $capacite;
     }
+
+    public static function prixBase(PDO $db, int $id): ?int
+    {
+        $requete = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+        $requete->execute(['id' => $id]);
+        $prix = $requete->fetchColumn();
+
+        return $prix === false ? null : (int) $prix;
+    }
 }
