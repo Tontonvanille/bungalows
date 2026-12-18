@@ -1,15 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows;
+namespace Bungalows\Models;
+
+use Bungalows\Dates;
 
 final class ControleNiveau1
 {
     /**
-     * @param array{arrivee: string, depart: string, adultes: int} $demande
+     * @param array{arrivee: string, depart: string, adultes: int, enfants: int} $demande
      * @return list<string>
      */
-    public static function valider(array $demande, string $jour): array
+    public static function valider(array $demande, string $jour, ?int $capacite = null): array
     {
         $arrivee = Dates::lire((string) $demande['arrivee']);
         $depart = Dates::lire((string) $demande['depart']);
@@ -37,10 +39,30 @@ final class ControleNiveau1
         } elseif (Dates::ecartJours((string) $demande['arrivee'], (string) $demande['depart']) > 30) {
             $erreurs[] = 'Un séjour ne peut pas dépasser 30 nuits.';
         }
-        if ((int) $demande['adultes'] < 1) {
+        $adultes = (int) $demande['adultes'];
+        $enfants = (int) $demande['enfants'];
+        if ($adultes < 1) {
             $erreurs[] = 'Le séjour doit comprendre au moins un adulte.';
+        }
+        if ($enfants < 0) {
+            $erreurs[] = "Le nombre d'enfants ne peut pas être négatif.";
+        } elseif ($capacite !== null && $adultes >= 0) {
+            $placesEnfants = intdiv($enfants, 2) + $enfants % 2;
+            if ($adultes > $capacite || $placesEnfants > $capacite - $adultes) {
+                $erreurs[] = 'La capacité du bungalow est dépassée.';
+            }
         }
 
         return $erreurs;
+    }
+
+    /**
+     * @param array{arrivee: string, depart: string} $demande
+     */
+    public static function datesValides(array $demande, string $jour): bool
+    {
+        return Dates::lire($demande['arrivee']) !== null
+            && Dates::lire($demande['depart']) !== null
+            && Dates::lire($jour) !== null;
     }
 }
