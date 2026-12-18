@@ -23,9 +23,7 @@ Flight::set('flight.views.path', __DIR__ . '/../app/views');
 $controleurAccueil = new AccueilController();
 Flight::route('GET /', [$controleurAccueil, 'afficher']);
 Flight::route('POST /devis', [$controleurAccueil, 'calculerDevis']);
-
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /reserver', [$controleurAccueil, 'reserver']);
+Flight::route('POST /annuler/@id', [$controleurAccueil, 'annuler']);
 
 Flight::start();

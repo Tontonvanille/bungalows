@@ -58,6 +58,39 @@ $s = $saisie;
   </form>
 </section>
 
+<section>
+  <h2>Prochaine arrivée libre</h2>
+  <form method="get" action="/" class="grille">
+    <input type="hidden" name="rechercher" value="1">
+    <label>Bungalow
+      <select name="id_bungalow">
+        <?php foreach ($bungalows as $b): ?>
+          <option value="<?= $e($b['id']) ?>" <?= (int) ($rechercheDisponibilite['id_bungalow'] ?? 1) === (int) $b['id'] ? 'selected' : '' ?>>
+            <?= $e($b['nom']) ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Nombre de nuits
+      <input type="number" name="nuits_recherche" min="1" value="<?= $e($rechercheDisponibilite['nuits'] ?? 1) ?>" required>
+    </label>
+    <label>Début de recherche
+      <input type="date" name="debut_recherche" value="<?= $e($rechercheDisponibilite['debut'] ?? $jour) ?>" required>
+    </label>
+    <label>&nbsp;<button type="submit">Rechercher</button></label>
+  </form>
+  <?php if ($rechercheDisponibilite !== null): ?>
+    <?php if ($rechercheDisponibilite['erreur'] !== null): ?>
+      <p class="erreur"><?= $e($rechercheDisponibilite['erreur']) ?></p>
+    <?php elseif ($rechercheDisponibilite['arrivee'] === null): ?>
+      <p>Aucune arrivée libre trouvée dans l'horizon d'un an.</p>
+    <?php else: ?>
+      <p>Première arrivée libre : <strong><?= $e($rechercheDisponibilite['arrivee']) ?></strong>
+        (<?= $e($rechercheDisponibilite['nuits']) ?> nuits).</p>
+    <?php endif; ?>
+  <?php endif; ?>
+</section>
+
 <?php if ($resultat): ?>
 <section>
   <h2>Résultat</h2>
@@ -114,7 +147,10 @@ $s = $saisie;
         <td><?= $e($r['id']) ?></td><td><?= $e($r['bungalow']) ?></td><td><?= $e($r['nom_client']) ?></td>
         <td><?= $e($r['arrivee']) ?> → <?= $e($r['depart']) ?></td>
         <td class="n"><?= $ar($r['net']) ?></td><td class="n"><?= $ar($r['verse']) ?></td>
-        <td><?= $e($r['statut']) ?><?= $r['statut'] === 'ANNULEE' ? ' (pénalité ' . $ar($r['penalite']) . ', remb. ' . $ar($r['remboursement']) . ')' : '' ?></td>
+        <td><?= $e($r['statut']) ?><?= $r['statut'] === 'ANNULEE'
+          ? ' (pénalité ' . $ar($r['penalite']) . ', remb. ' . $ar($r['remboursement'])
+            . ', reste dû ' . $ar($r['reste_du']) . ', le ' . $e($r['annulee_le']) . ')'
+          : '' ?></td>
         <td><?php if ($r['statut'] === 'CONFIRMEE'): ?>
           <form method="post" action="/annuler/<?= $e($r['id']) ?>"><input type="hidden" name="jour" value="<?= $e($jour) ?>"><button>Annuler</button></form>
         <?php endif; ?></td>
