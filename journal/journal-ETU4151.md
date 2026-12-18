@@ -19,20 +19,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 1 | 18/12/2026 11h45 (+03) | 1 | Contrôles de validité et disponibilité (R1, R2, R4) | `7cde33d` | Dates invalides, arrivée passée, 30/31 nuits, absence d'adulte, chevauchements, fermetures et bornes de départ/arrivée | R3 (capacité) reste à faire |
 
-## Relectures croisées
-
-À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
-
-| Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
-| 3 | `niveau-3` | |
+| 1 | `niveau1` | `74a6103` |
+| 2 | `niveau_2` | `2a3d6f5` |
+| 3 | `niveau_3` | |

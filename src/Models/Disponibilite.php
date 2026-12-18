@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows\Models;
 
+use Bungalows\Dates;
+use InvalidArgumentException;
 use PDO;
 
 final class Disponibilite
@@ -58,5 +60,29 @@ final class Disponibilite
             'bungalow_existe' => (bool) $resultat['bungalow_existe'],
             'libre' => (int) $resultat['nombre_conflits'] === 0,
         ];
+    }
+
+    public static function prochaineArrivee(
+        PDO $db,
+        int $idBungalow,
+        int $nombreNuits,
+        string $debutRecherche
+    ): ?string {
+        if ($nombreNuits < 1 || Dates::lire($debutRecherche) === null) {
+            throw new InvalidArgumentException('Le nombre de nuits et la date de recherche doivent être valides.');
+        }
+        if (Bungalow::capacite($db, $idBungalow) === null) {
+            throw new InvalidArgumentException("Le bungalow sélectionné n'existe pas.");
+        }
+
+        $finRecherche = Dates::lire($debutRecherche)->modify('+1 year')->format('Y-m-d');
+        for ($arrivee = $debutRecherche; $arrivee < $finRecherche; $arrivee = Dates::ajouter($arrivee, 1)) {
+            $depart = Dates::ajouter($arrivee, $nombreNuits);
+            if (self::verifier($db, $idBungalow, $arrivee, $depart)['libre']) {
+                return $arrivee;
+            }
+        }
+
+        return null;
     }
 }
